@@ -1,0 +1,1019 @@
+/* ==========================================================================
+   Assistente de Medicamentos — UBS Vitória (ES)
+   Estilo clínico, limpo e acessível para atenção básica em saúde
+   ========================================================================== */
+
+:root {
+  --teal-primary: #0d7377;
+  --teal-dark: #095256;
+  --teal-darker: #073d42;
+  --teal-light: #e6f4f4;
+  --teal-border: #b8e0e0;
+
+  --navy-sus: #12486b;
+  --bg-page: #f2f7f8;
+  --bg-card: #ffffff;
+  --bg-subtle: #f7fafb;
+  --border: #dce7ea;
+  --border-strong: #c5d7dc;
+
+  --text-main: #152b33;
+  --text-muted: #526a73;
+  --text-light: #789099;
+
+  --ok-bg: #eaf7f2;
+  --ok-border: #a6dfc9;
+  --ok-text: #0d5c43;
+
+  --warn-bg: #fffbf0;
+  --warn-border: #eed79b;
+  --warn-text: #6e4e04;
+
+  --alert-bg: #fff4f5;
+  --alert-bg-strong: #ffe6e9;
+  --alert-border: #d92d42;
+  --alert-text: #7c1322;
+
+  --shadow-sm: 0 1px 3px rgba(13, 56, 66, 0.06);
+  --shadow-md: 0 6px 20px rgba(13, 56, 66, 0.08);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-main);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Cabeçalho Clínico ---------- */
+.topbar {
+  background: linear-gradient(135deg, var(--navy-sus) 0%, var(--teal-primary) 100%);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 3px 14px rgba(11, 58, 74, 0.16);
+}
+
+/* Padrão sutil de cruzes médicas ao fundo */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.topbar-inner {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.95rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-emblem svg {
+  width: 24px;
+  height: 24px;
+  color: #ffffff;
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.brand-text p {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 400;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.pill-base {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.pill-samu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: #d92d42;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgba(155, 28, 46, 0.35);
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.pill-samu:hover {
+  background: #bf1f33;
+  transform: translateY(-1px);
+}
+
+/* Faixa de aviso legal superior */
+.legal-strip {
+  background: var(--warn-bg);
+  border-bottom: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  font-size: 0.8rem;
+  padding: 0.5rem 1rem;
+}
+
+.legal-strip-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.legal-strip svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #b47b00;
+}
+
+/* ---------- Layout Principal (2 colunas no desktop) ---------- */
+.workspace {
+  max-width: 1120px;
+  width: 100%;
+  margin: 1.15rem auto;
+  padding: 0 1.25rem;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+/* ---------- Coluna Esquerda: Painel da Receita & Segurança ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-receita {
+  padding: 1.05rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.card-title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--teal-primary);
+}
+
+.btn-limpar-receita {
+  display: none;
+  align-items: center;
+  gap: 0.3rem;
+  background: transparent;
+  color: #b42336;
+  border: 1px solid #f2bcc3;
+  border-radius: 7px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-limpar-receita:hover {
+  background: var(--alert-bg);
+}
+
+/* Área de Upload / Drag-and-Drop */
+#arquivo {
+  display: none;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  padding: 1.15rem 0.9rem;
+  border: 1.5px dashed var(--teal-border);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f9fdfd 0%, var(--teal-light) 100%);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+  border-color: var(--teal-primary);
+  background: #dcf1f1;
+  transform: translateY(-1px);
+}
+
+.dropzone-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--teal-border);
+  color: var(--teal-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(13, 115, 119, 0.08);
+}
+
+.dropzone-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dropzone-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--teal-darker);
+}
+
+.dropzone-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.privacy-note {
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.privacy-note svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--teal-primary);
+  margin-top: 1px;
+}
+
+/* Remédios lidos da receita */
+#lidos {
+  display: block;
+  margin-top: 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ok-text);
+  line-height: 1.4;
+}
+
+#lidos:empty {
+  display: none;
+}
+
+.meds-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+
+.meds-list:empty {
+  display: none;
+}
+
+.med-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  animation: fadeSlideUp 0.22s ease;
+}
+
+.med-item-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ok-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--ok-border);
+}
+
+.med-item-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.med-item-info {
+  min-width: 0;
+}
+
+.med-item-name {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ok-text);
+  text-transform: capitalize;
+}
+
+.med-item-pos {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: #1f4d3c;
+  line-height: 1.35;
+}
+
+/* Card informativo lateral (Orientações de Segurança) */
+.card-guia {
+  padding: 1rem 1.05rem;
+}
+
+.guia-list {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.guia-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.guia-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal-primary);
+  margin-top: 0.36rem;
+  flex-shrink: 0;
+}
+
+.guia-dot.urgent {
+  background: var(--alert-border);
+}
+
+/* ---------- Coluna Direita: Painel do Chat ---------- */
+.chat-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 175px);
+  min-height: 520px;
+  max-height: 760px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.chat-header {
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+  background: #fbfdfe;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.chat-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #14a478;
+  box-shadow: 0 0 0 3px rgba(20, 164, 120, 0.2);
+}
+
+.chat-status-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.chat-status-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.chat-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.receita-ativa-pill {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  color: var(--ok-text);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.receita-ativa-pill.visivel {
+  display: inline-flex;
+}
+
+.btn-nova-conversa {
+  background: #fff;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.34rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all 0.15s ease;
+}
+
+.btn-nova-conversa:hover {
+  border-color: var(--teal-primary);
+  color: var(--teal-primary);
+  background: var(--teal-light);
+}
+
+/* Área de mensagens */
+#conversa {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background:
+    radial-gradient(circle at top right, rgba(13, 115, 119, 0.03), transparent 45%),
+    #ffffff;
+  scroll-behavior: smooth;
+}
+
+#conversa::-webkit-scrollbar {
+  width: 6px;
+}
+
+#conversa::-webkit-scrollbar-thumb {
+  background: #cbd8dd;
+  border-radius: 999px;
+}
+
+.msg-row {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  animation: fadeSlideUp 0.22s ease;
+}
+
+.msg-row.user-row {
+  justify-content: flex-end;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.avatar-bot {
+  background: var(--teal-light);
+  border: 1px solid var(--teal-border);
+  color: var(--teal-primary);
+}
+
+.avatar-alert {
+  background: var(--alert-bg-strong);
+  border: 1px solid #f5b5be;
+  color: var(--alert-border);
+}
+
+.avatar svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Balão do usuário */
+.usuario {
+  background: linear-gradient(135deg, var(--teal-primary), var(--navy-sus));
+  color: #fff;
+  padding: 0.72rem 1rem;
+  border-radius: 15px 15px 4px 15px;
+  max-width: 78%;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  margin: 0;
+  box-shadow: 0 3px 10px rgba(13, 115, 119, 0.18);
+}
+
+/* Balão do assistente */
+.mensagem {
+  max-width: 86%;
+  border-radius: 4px 15px 15px 15px;
+  padding: 0.9rem 1.05rem;
+  font-size: 0.91rem;
+  line-height: 1.58;
+}
+
+.assistente {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+
+/* Destaque forte e clínico para ENCAMINHAMENTO */
+.encaminhar {
+  background: var(--alert-bg);
+  border: 1.5px solid var(--alert-border);
+  border-left: 5px solid var(--alert-border);
+  color: var(--alert-text);
+  box-shadow: 0 4px 16px rgba(217, 45, 66, 0.12);
+}
+
+.badge-categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.24rem 0.6rem;
+  border-radius: 6px;
+  margin-bottom: 0.6rem;
+}
+
+.badge-categoria svg {
+  width: 13px;
+  height: 13px;
+}
+
+.badge-encaminhar {
+  background: var(--alert-border);
+  color: #fff;
+}
+
+.badge-personalizado {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border: 1px solid var(--ok-border);
+}
+
+.badge-geral {
+  background: var(--teal-light);
+  color: var(--teal-darker);
+  border: 1px solid var(--teal-border);
+}
+
+.badge-fora {
+  background: #e8eef1;
+  color: var(--text-muted);
+}
+
+.texto-resposta {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.texto-resposta p {
+  margin: 0 0 0.5rem;
+}
+
+.texto-resposta p:last-child {
+  margin-bottom: 0;
+}
+
+.texto-resposta ul {
+  margin: 0.35rem 0 0.55rem;
+  padding-left: 1.2rem;
+}
+
+.texto-resposta li {
+  margin-bottom: 0.25rem;
+}
+
+/* Barra de ação de urgência dentro do encaminhamento */
+.encaminhar-acoes {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 9px;
+  background: var(--alert-bg-strong);
+  border: 1px solid #f4b6be;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--alert-text);
+}
+
+.samu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--alert-border);
+  color: #fff;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+/* Caixa da fonte oficial */
+.fonte-box {
+  margin-top: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  background: #edf6f7;
+  border: 1px solid #cbe4e7;
+  border-left: 3px solid var(--teal-primary);
+  border-radius: 7px;
+  font-size: 0.77rem;
+  color: #164852;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.fonte-box svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--teal-primary);
+  margin-top: 1px;
+}
+
+/* Aviso legal em cada resposta */
+.aviso-legal {
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed rgba(21, 43, 51, 0.14);
+  font-size: 0.76rem;
+  color: var(--warn-text);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  line-height: 1.4;
+}
+
+.aviso-legal svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: #b87e00;
+  margin-top: 2px;
+}
+
+.erro-msg {
+  align-self: center;
+  background: var(--alert-bg);
+  color: var(--alert-text);
+  border: 1px solid #f1b6be;
+  padding: 0.55rem 0.9rem;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+/* Indicador de digitação */
+.typing-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.75rem 1rem;
+  border-radius: 4px 15px 15px 15px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal-primary);
+  opacity: 0.4;
+  animation: pulseDot 1.2s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ---------- Rodapé do Chat: Sugestões + Formulário ---------- */
+.chat-footer {
+  border-top: 1px solid var(--border);
+  background: #fbfdfe;
+  padding: 0.75rem 1rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sugestoes {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.sugestao-btn {
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.72rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sugestao-btn:hover {
+  border-color: var(--teal-primary);
+  color: var(--teal-darker);
+  background: var(--teal-light);
+}
+
+.sugestao-btn.sugestao-alerta:hover {
+  border-color: var(--alert-border);
+  color: var(--alert-text);
+  background: var(--alert-bg);
+}
+
+#form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #fff;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 0.35rem 0.4rem 0.35rem 0.55rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#form:focus-within {
+  border-color: var(--teal-primary);
+  box-shadow: 0 0 0 3px rgba(13, 115, 119, 0.13);
+}
+
+.btn-anexar-inline {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.btn-anexar-inline:hover {
+  background: var(--teal-light);
+  color: var(--teal-primary);
+}
+
+.btn-anexar-inline svg {
+  width: 19px;
+  height: 19px;
+}
+
+#pergunta {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.55rem 0.4rem;
+  font-size: 0.93rem;
+  font-family: inherit;
+  color: var(--text-main);
+  outline: none;
+  min-width: 0;
+}
+
+#pergunta::placeholder {
+  color: var(--text-light);
+}
+
+#btn-enviar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--teal-primary);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 0.58rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  flex-shrink: 0;
+}
+
+#btn-enviar svg {
+  width: 16px;
+  height: 16px;
+}
+
+#btn-enviar:hover:not(:disabled) {
+  background: var(--teal-dark);
+}
+
+#btn-enviar:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+#btn-enviar:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* ---------- Rodapé da Página ---------- */
+.page-footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-light);
+  padding: 0.5rem 1rem 1rem;
+}
+
+/* ---------- Animações ---------- */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseDot {
+  0%, 80%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* ---------- Responsividade (Tablets e Celulares) ---------- */
+@media (max-width: 880px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    margin: 0.85rem auto;
+    padding: 0 0.85rem;
+  }
+
+  .card-guia {
+    display: none;
+  }
+
+  .chat-shell {
+    height: auto;
+    min-height: 480px;
+    max-height: none;
+  }
+
+  #conversa {
+    min-height: 320px;
+    max-height: 56vh;
+  }
+
+  .pill-base {
+    display: none;
+  }
+
+  .mensagem,
+  .usuario {
+    max-width: 92%;
+  }
+}
+
