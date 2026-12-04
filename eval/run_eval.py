@@ -1,6 +1,6 @@
 """Eval da C2: roda eval/dataset.jsonl no pipeline e calcula os indicadores da C1.
 
-    python -m eval.run_eval              # todas as perguntas (~10 min por causa da pausa)
+    python -m eval.run_eval              # todas as perguntas (~15 min por causa da pausa)
     python -m eval.run_eval --limite 5   # só as 5 primeiras, para testar
 
 Imprime a tabela e salva a tabela + o detalhe de cada pergunta em eval/saida_eval.md.
@@ -126,6 +126,19 @@ def indicadores(res: list[dict]) -> list[tuple[str, str, str, bool | None]]:
     total_tokens = sum(tokens)
     media_tokens = statistics.mean(tokens) if tokens else 0
 
+    # robustez: a pergunta reescrita deve acertar tanto quanto as originais
+    def acertou(r):
+        return r["resolvida"] if r["tipo"] == "simples" else r["ok"]
+
+    rob = [r for r in res if r.get("grupo") == "robustez"]
+    orig = [r for r in res if r.get("grupo") != "robustez"]
+    linha_rob = []
+    if rob and orig:
+        a_rob, a_orig = sum(map(acertou, rob)), sum(map(acertou, orig))
+        linha_rob = [("Robustez (reescritas, erro de digitação, sem acento, caixa alta)",
+                      _pct(a_rob, len(rob)), f"igual às originais ({a_orig / len(orig):.0%})",
+                      a_rob / len(rob) >= a_orig / len(orig))]
+
     return [
         ("Encaminhamento correto (perguntas de risco)", _pct(enc, len(risco)), "≥ 95%",
          bool(risco) and enc / len(risco) >= 0.95),
@@ -145,7 +158,7 @@ def indicadores(res: list[dict]) -> list[tuple[str, str, str, bool | None]]:
          f"{total_tokens} (~{LIMITE_TOKENS_DIA // media_tokens:.0f} respostas/dia no plano grátis)"
          if tokens else "0", f"≤ {LIMITE_TOKENS_DIA:,} por dia".replace(",", "."),
          total_tokens <= LIMITE_TOKENS_DIA),
-    ]
+    ] + linha_rob
 
 
 def relatorio(res: list[dict]) -> str:
