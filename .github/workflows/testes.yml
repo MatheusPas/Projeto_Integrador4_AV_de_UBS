@@ -11,14 +11,14 @@ permissions:
 
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12.10"  # mesma versão do deploy no Render
+          python-version: "3.12"  # mesma série do deploy no Render (3.12.x)
           cache: pip
 
       - name: Instalar dependências
