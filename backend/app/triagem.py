@@ -84,7 +84,7 @@ ALTERACOES = (
 )
 CONTEXTO_SAUDE = (
     r"\b(?:saude|ubs|sus|remume|unidade basica|posto de saude|bula\w*|remedio\w*|medicamento\w*|"
-    r"tratamento\w*|receita\w*|prescricao|posologia|dose\w*|comprimido\w*|capsula\w*|"
+    r"tratamento\w*|receita\w*|prescricao|posologia|dose\w*|comprimido\w*|capsula\w*|medicac\w*|"
     r"farmaci\w*|medico\w*|enferm\w*|vacina\w*|diabetes|hipertensao|colesterol|"
     r"antibiotico\w*|analgesico\w*|gestante\w*|gravidez|amament\w*)\b"
 )
