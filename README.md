@@ -6,7 +6,7 @@ pergunta com sintoma, pedido de remédio ou mudança de tratamento é encaminhad
 (ou ao SAMU 192, em urgência).
 
 - **No ar:** https://assistente-ubs-vitoria.onrender.com (plano grátis do Render: na primeira visita depois de 15 min sem uso, leva ~1 min para acordar)
-- **Vídeo do MVP (C3):** _link do YouTube a incluir_
+- **Vídeo do MVP (C3):** https://youtu.be/azNYs-j0jdw
 - **Vídeo da C2:** https://youtu.be/dKGQh2UNie4
 
 ## ⚠️ Regra: nenhum dado real de paciente
