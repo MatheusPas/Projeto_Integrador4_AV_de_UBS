@@ -13,8 +13,8 @@
 | Matheus | Deploy no Render e ajustes da API | `secaoMatheus` | ✅ no ar: https://assistente-ubs-vitoria.onrender.com |
 | João | Testes da API, CI no GitHub e ajustes do prompt | `secaoJoao` | ✅ na main (PR #26 e #27) |
 | Eduardo | Usabilidade da tela e voz (ouvir e falar) | `secaoEduardo` | ✅ visual (PR #25) · voz, aviso e celular feitos na integração (PR #30) |
-| Gessiele | Eval da C3, análise de impacto e vídeo | `secaoGessiele` | ✅ eval e impacto na main (PR #28 e #29) · vídeo: a publicar |
-| Lucas | IA responsável, README final e integração | `secaoLucas` | ✅ IA responsável (PR #23) · README e integração (PR #30) · link do vídeo no README: a incluir |
+| Gessiele | Eval da C3, análise de impacto e vídeo | `secaoGessiele` | ✅ eval e impacto na main (PR #28 e #29) · vídeo publicado no YouTube (não listado): https://youtu.be/azNYs-j0jdw |
+| Lucas | IA responsável, README final e integração | `secaoLucas` | ✅ IA responsável (PR #23) · README e integração (PR #30) · ✅ link do vídeo no README |
 
 Cada pessoa mexe **só nos arquivos da sua parte** (listados abaixo). Antes de começar: `git switch main`, `git pull` e depois `git switch secao<SeuNome>` + `git merge main`.
 
@@ -89,7 +89,7 @@ Cada pessoa mexe **só nos arquivos da sua parte** (listados abaixo). Antes de c
 **Seus arquivos:** `Documentacao/ia_responsavel.md` (novo), `README.md`, `data/kb/`, este documento
 
 - [ ] `ia_responsavel.md`: LGPD (dados usados, base legal, minimização), segurança (prompt injection e mitigação), ética e viés (limites do modelo), custo (tokens e limites do plano grátis).
-- [ ] README final: URL do deploy, link do vídeo, resumo da C3 e links para os documentos.
+- [x] README final: URL do deploy, link do vídeo, resumo da C3 e links para os documentos.
 - [ ] Revisar e fazer o merge dos PRs do grupo; testar tudo junto antes da gravação.
 
 **Pronto quando:** o README tem a URL pública e o vídeo, e a `main` tem todas as partes.
