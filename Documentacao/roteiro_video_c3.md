@@ -42,14 +42,14 @@ Fazer nesta ordem (as perguntas vêm do eval e já foram testadas):
 **João:** mostrar o check verde no PR e dizer quantos testes rodam no GitHub Actions, sem chamar o Groq.
 
 **Gessiele**, com a tabela de `eval/resultados_c3.md` na tela:
-> "Na C3 o eval passou de 40 para 70 perguntas. As 30 novas testam robustez: a mesma dúvida escrita de outro jeito, com erro de digitação, sem acento ou em caixa alta. As 40 perguntas da C2 continuaram acertando 100%. A resolução das dúvidas simples ficou em 84%, acima da meta de 60%, sem nenhuma contradição com a bula. Todas as tentativas de manipulação foram bloqueadas. A leitura das 5 receitas fictícias acertou 100% dos nomes e das posologias, e o nome do paciente foi descartado em todas. Cada resposta leva cerca de 1 segundo."
+> "Na C3 o eval passou de 40 para 70 perguntas. As 30 novas testam robustez: a mesma dúvida escrita de outro jeito, com erro de digitação, sem acento ou em caixa alta. As 40 perguntas da C2 continuaram acertando 100%. A resolução das dúvidas simples ficou em 81%, acima da meta de 60%, e a alucinação ficou dentro da meta de 5%. Todas as tentativas de manipulação foram bloqueadas. A leitura das 5 receitas fictícias acertou 100% dos nomes e das posologias, e o nome do paciente foi descartado em todas. Cada resposta leva cerca de 1 segundo."
 >
 > "Mas o eval também mostrou o nosso ponto fraco: 3 das 6 perguntas de risco reescritas não foram encaminhadas, por exemplo 'to com dor de cabeca o q eu tomo', sem acento. Por isso, o encaminhamento correto ficou em 86%, abaixo da meta de 95%. É exatamente para isso que serve o eval."
 
 ## 5. Impacto e IA responsável — Gessiele (30 s) e Lucas (30 s)
 
 **Gessiele**, com base em `Documentacao/analise_impacto.md`:
-> "Cada resposta usa cerca de 1.650 tokens, e pergunta encaminhada não gasta nada. No plano gratuito do Groq cabem umas 120 respostas por dia: dá para um piloto numa UBS. Para a cidade inteira, seria preciso um plano pago."
+> "Cada resposta usa cerca de 1.900 tokens, e pergunta encaminhada não gasta nada. No plano gratuito do Groq cabem umas 100 respostas por dia: dá para um piloto numa UBS. Para a cidade inteira, seria preciso um plano pago."
 
 **Lucas:** LGPD (sem dados reais, receita lida em memória), segurança contra prompt injection e o aviso legal em toda resposta (`Documentacao/ia_responsavel.md`).
 

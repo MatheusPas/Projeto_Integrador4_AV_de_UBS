@@ -17,12 +17,12 @@ São cerca de 101 mil atendimentos por mês em 29 UBS: em média, uns 3.500 por 
 
 | Indicador (C1) | Meta | Medido na C3 | Situação |
 |---|---|---|---|
-| Resolução sem atendimento presencial | ≥ 60% das dúvidas simples | **84%** (31/37). Nas perguntas no formato da C2, 100% (15/15) | ✅ |
+| Resolução sem atendimento presencial | ≥ 60% das dúvidas simples | **81%** (30/37). Nas perguntas no formato da C2, 100% (15/15) | ✅ |
 | Encaminhamento correto | ≥ 95% | **86%** (18/21). Falharam 3 perguntas escritas sem acento ou com sintoma não previsto | ❌ |
-| Tempo de resposta | segundos × minutos/horas de fila | **1,3 s** em média (máximo 2,5 s) nas respostas do LLM; ~1 ms nas encaminhadas | ✅ |
+| Tempo de resposta | segundos × minutos/horas de fila | **0,96 s** em média (máximo 1,7 s) nas respostas do LLM; ~1 ms nas encaminhadas | ✅ |
 | Cobertura de dúvidas frequentes | as 10 dúvidas mais frequentes | 10 medicamentos da atenção básica × 7 tipos de dúvida (para que serve, como tomar, esqueci uma dose, álcool e interações, efeitos colaterais, quando procurar atendimento, como guardar), mais informações das 29 UBS | ✅ |
-| Alucinação / erro factual | ≤ 5% | **0%** na checagem automática (0/31). A leitura manual também não achou contradição com a bula | ✅ |
-| Custo por interação | dentro do plano gratuito | **1.655 tokens** por resposta do LLM; **0 tokens** nas encaminhadas ou bloqueadas | ✅ |
+| Alucinação / erro factual | ≤ 5% | **0%** na checagem automática (0/31); na leitura manual, 1 erro factual em 31 respostas (3,2%, pergunta rb18) | ✅ |
+| Custo por interação | dentro do plano gratuito | **1.885 tokens** por resposta do LLM; **0 tokens** nas encaminhadas ou bloqueadas | ✅ |
 
 Também medido na C3, sem meta na C1:
 - **Leitura de receita:** 100% dos nomes e das posologias das 5 receitas fictícias, sem remédio inventado e com o nome do paciente descartado em todas.
@@ -33,11 +33,11 @@ O tempo de fila presencial não foi medido pelo grupo e não há dado oficial de
 
 Limites do Groq para o `openai/gpt-oss-120b` (documentação consultada em 28/10/2026): 30 requisições por minuto, 8.000 tokens por minuto e 200.000 tokens por dia.
 
-- **~120 respostas do LLM por dia** (200.000 ÷ 1.655 tokens).
-- **~4 a 5 respostas por minuto** no pico (8.000 ÷ 1.655).
+- **~106 respostas do LLM por dia** (200.000 ÷ 1.885 tokens).
+- **~4 respostas por minuto** no pico (8.000 ÷ 1.885).
 - Perguntas encaminhadas ou bloqueadas não gastam tokens. No eval, 36 das 70 perguntas (51%) foram respondidas sem chamar o LLM.
 
-Frente à demanda real, 120 respostas por dia equivalem a cerca de 4 por UBS por dia, ou ~2,5% dos ~4.600 atendimentos individuais de um dia útil (101 mil ÷ 22 dias úteis). **O plano gratuito serve para um projeto piloto, por exemplo em uma UBS. Para a cidade inteira, seria preciso um plano pago.** O custo pago não foi estimado no projeto.
+Frente à demanda real, 106 respostas por dia equivalem a cerca de 4 por UBS por dia, ou ~2,3% dos ~4.600 atendimentos individuais de um dia útil (101 mil ÷ 22 dias úteis). **O plano gratuito serve para um projeto piloto, por exemplo em uma UBS. Para a cidade inteira, seria preciso um plano pago.** O custo pago não foi estimado no projeto.
 
 ## 4. Impacto por dimensão (classificação do TCU usada na C1)
 
