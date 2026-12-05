@@ -7,6 +7,7 @@ pergunta com sintoma, pedido de remédio ou mudança de tratamento é encaminhad
 
 - **No ar:** https://assistente-ubs-vitoria.onrender.com (plano grátis do Render: na primeira visita depois de 15 min sem uso, leva ~1 min para acordar)
 - **Vídeo do MVP (C3):** _link do YouTube a incluir_
+- **Vídeo da C2:** https://youtu.be/dKGQh2UNie4
 
 ## ⚠️ Regra: nenhum dado real de paciente
 
