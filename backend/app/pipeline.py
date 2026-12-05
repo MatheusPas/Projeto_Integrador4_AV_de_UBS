@@ -51,9 +51,12 @@ def responder(pergunta: str, receita: dict | None = None) -> dict:
         receita_usada = receita if categoria == "responder_personalizado" else None
         trechos = rag.buscar(pergunta)
         nomes = [m.get("nome", "").lower() for m in _medicamentos(receita_usada)]
-        if nomes and not any(t["medicamento"] and t["medicamento"] in n
-                             for t in trechos for n in nomes):
-            # "esqueci de tomar meu remédio" não cita o nome; o nome vem da receita
+        cobertos = [n for n in nomes
+                    if any(t["medicamento"] and t["medicamento"] in n for t in trechos)]
+        cita_algum = any(n.split()[0] in pergunta.lower() for n in nomes if n.split())
+        if nomes and (not cobertos or (not cita_algum and len(cobertos) < len(nomes))):
+            # "esqueci de tomar meu remédio" e "como tomo meus remédios?" não citam
+            # o nome; os nomes vêm da receita, para a busca trazer todos eles
             trechos = rag.buscar(f"{pergunta} {' '.join(nomes)}") or trechos
         if not trechos:
             texto = MSG_SEM_FONTE
