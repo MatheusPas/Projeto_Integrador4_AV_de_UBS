@@ -1,4 +1,4 @@
-# Uso de IA — Gessiele Lima (C2)
+# Uso de IA — Gessiele Lima (C2 e C3)
 
 Registro exigido pelo edital (seção 11). Ferramenta: **Claude Code** (Anthropic), usado como assistente de programação e pesquisa. As decisões de escopo, as fontes aceitas e a revisão final foram minhas.
 
@@ -31,3 +31,22 @@ Registro exigido pelo edital (seção 11). Ferramenta: **Claude Code** (Anthropi
 - [x] Conferi no TabNet os números de equipes e de produção e completei a cobertura da APS e o SISAB.
 - [x] Rodei `python -m eval.run_eval` com a triagem do João e preenchi `eval/resultados_c2.md`.
 - [x] Sei explicar o eval no vídeo.
+
+## C3
+
+### Eval ampliado (`eval/`)
+
+- **Prompt:** "Siga as instruções de `Documentacao/C3_Instrucoes_da_Equipe.md` e faça toda a parte da Gessiele."
+- **Uso da IA:** correção do critério da s04; 30 perguntas novas de robustez no `eval/dataset.jsonl` (reescritas, erros de digitação, sem acento e em caixa alta), chegando a 70; indicador de robustez no `run_eval.py`; `eval/eval_receita.py`, que compara a leitura das 5 receitas fictícias com o `esperado.json`, e o teste dele; rodada oficial da C3 e `eval/resultados_c3.md` com a comparação com a C2.
+- **Minhas decisões:** manter no dataset as perguntas de robustez que a triagem errou, porque mostram limitações reais, e avisar o responsável pela triagem; medir a receita só com receitas fictícias.
+
+### Análise de impacto e vídeo
+
+- **Uso da IA:** redação de `Documentacao/analise_impacto.md` (indicadores da C1 × o que foi medido, com os dados oficiais de `dados_primarios.md`) e do roteiro do vídeo em `Documentacao/roteiro_video_c3.md`.
+- **Minhas decisões:** usar só números com fonte; gravar e editar o vídeo com o grupo.
+
+### Revisão (C3)
+
+- [ ] Li as 30 perguntas novas e os termos esperados.
+- [ ] Conferi a tabela de `eval/resultados_c3.md` com `eval/saida_eval.md` e `eval/saida_receita.md`.
+- [ ] Revisei a análise de impacto e o roteiro com o grupo.

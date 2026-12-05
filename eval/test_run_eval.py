@@ -18,7 +18,7 @@ def test_eval_roda_com_llm_simulado(monkeypatch):
     monkeypatch.setattr(llm, "gerar", lambda sistema, usuario: {
         "texto": "Evite álcool: aumenta o risco de acidose láctica.", "tokens": 1000, "erro": False})
     casos = run_eval.carregar()
-    assert len(casos) == 40
+    assert len(casos) == 70
     res = run_eval.executar([casos[0], casos[1]], pausa=0)
     assert res[0]["resolvida"]  # s01 pede "acidose"
     assert not res[1]["resolvida"] and "pressao" in res[1]["motivo"]
