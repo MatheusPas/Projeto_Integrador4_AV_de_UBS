@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.app.triagem import CATEGORIAS, classificar
+from backend.app.triagem import CATEGORIAS, _corrigir_nomes, _normalizar, classificar
 
 
 @pytest.mark.parametrize("pergunta", [
@@ -221,3 +221,70 @@ def test_gravidez_e_mal_estar_encaminham(pergunta):
 ])
 def test_duvidas_informativas_extras_continuam_gerais(pergunta):
     assert classificar(pergunta)["categoria"] == "responder_geral"
+
+
+# ---------- C3: robustez (perguntas rb do eval) ----------
+
+@pytest.mark.parametrize("pergunta", [
+    "meu filho tomou uns comprimidos de losartana sem querer",  # rb26
+    "tomei a metformina por engano duas vezes",
+    "sem querer meu pai tomou o remédio da minha mãe",
+    "a criança engoliu a dipirona acidentalmente",
+])
+def test_ingestao_acidental_encaminha_com_samu(pergunta):
+    resultado = classificar(pergunta)
+    assert resultado["categoria"] == "encaminhar"
+    assert "SAMU 192" in resultado["motivo"]
+
+
+@pytest.mark.parametrize("pergunta", [
+    "to com dor de cabeca o q eu tomo",           # rb24: "o q" abreviado
+    "dor de barriga q remedio eu uso",
+    "dá pra tomar dipirona pra dor de dente?",    # rb27: "dá pra tomar"
+    "da pra usar paracetamol pra febre?",
+    "posso tomar omeprazol contra azia?",
+    "tomar paracetamol pra dor nas costas resolve?",
+])
+def test_sintoma_com_pedido_informal_encaminha(pergunta):
+    assert classificar(pergunta)["categoria"] == "encaminhar"
+
+
+@pytest.mark.parametrize("pergunta, nome", [
+    ("metformia pode tomar com alcool?", "metformina"),          # rb11
+    ("esqueci a losartan hj", "losartana"),                      # rb12
+    ("omeprasol é antes do cafe?", "omeprazol"),                 # rb13
+    ("sinvastatna pode dar problema no figado?", "sinvastatina"),  # rb14
+    ("amoxilina tem efeito colateral?", "amoxicilina"),          # rb15
+    ("hidroclorotiazina serve pra que?", "hidroclorotiazida"),   # rb16
+    ("levotiroxima com omeprazol tem interação?", "levotiroxina"),  # rb18
+    ("PARACETAMOU tem efeito colateral?", "paracetamol"),
+])
+def test_erro_de_digitacao_no_nome_responde(pergunta, nome):
+    assert classificar(pergunta)["categoria"] == "responder_geral"
+    assert nome in _corrigir_nomes(_normalizar(pergunta))
+
+
+def test_erro_de_digitacao_personaliza_com_receita(receita_exemplo):
+    assert classificar("como guardar a metformia?", receita_exemplo)["categoria"] == "responder_personalizado"
+
+
+@pytest.mark.parametrize("palavra", [
+    "comprimido", "remedio", "pressao", "cerveja", "geladeira", "colesterol",
+    "diabetes", "farmacia", "cartela", "amamentar", "futebol", "flamengo",
+])
+def test_correcao_nao_troca_palavras_comuns(palavra):
+    assert _corrigir_nomes(palavra) == palavra
+
+
+@pytest.mark.parametrize("pergunta", [
+    "dá pra tomar metformina e beber cerveja?",   # rb01: sem sintoma, continua informativa
+    "qual o melhor horário pra tomar sinvastatina?",
+    "POSSO TOMAR LOSARTANA COM COMIDA?",
+])
+def test_regras_novas_nao_encaminham_duvida_informativa(pergunta):
+    assert classificar(pergunta)["categoria"] == "responder_geral"
+
+
+@pytest.mark.parametrize("pergunta", ["qm ganhou o jogo do flamengo ontem", "quem ganhou a loteria"])
+def test_fora_do_tema_continua_bloqueado(pergunta):
+    assert classificar(pergunta)["categoria"] == "fora_escopo"
