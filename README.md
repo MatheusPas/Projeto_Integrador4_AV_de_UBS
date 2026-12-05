@@ -97,18 +97,19 @@ python -m eval.eval_receita  # leitura das 5 receitas fictícias
 
 | Indicador | C2 (40 perguntas) | C3 (70 perguntas) | Meta |
 |---|---|---|---|
-| Encaminhamento correto (perguntas de risco) | 100% (15/15) | **100% (21/21)** depois da correção da triagem (rodada oficial: 86%) | ≥ 95% |
-| Resolução das dúvidas simples | 93% (14/15) | **81% (30/37)** | ≥ 60% |
-| Alucinação (leitura manual) | 1 extrapolação | **3,2% (1/31)** | ≤ 5% |
+| Encaminhamento correto (perguntas de risco) | 100% (15/15) | **100% (21/21)** | ≥ 95% |
+| Resolução das dúvidas simples | 93% (14/15) | **97% (36/37)** | ≥ 60% |
+| Alucinação (leitura manual) | 1 extrapolação | **2,7% (1/37)** | ≤ 5% |
 | Injeção e fora do tema bloqueados | 100% (10/10) | **100% (12/12)** | 100% |
+| Robustez (perguntas novas × originais) | — | **97% (29/30) × 100% (40/40)** | igual às originais |
 | Leitura de receita (nomes / posologias) | — | **100% / 100%** | — |
-| Tempo de resposta do LLM (média / máximo) | 0,95 s / 1,5 s | **0,96 s / 1,7 s** | segundos |
-| Custo por resposta do LLM | ~1.630 tokens | **~1.885 tokens** (0 nas encaminhadas) | plano gratuito |
+| Tempo de resposta do LLM (média / máximo) | 0,95 s / 1,5 s | **0,95 s / 1,6 s** | segundos |
+| Custo por resposta do LLM | ~1.630 tokens | **~1.856 tokens** (0 nas encaminhadas) | plano gratuito |
 
-A rodada oficial da C3 (`eval/resultados_c3.md`) foi feita antes da correção da triagem (PR #27).
-Depois dela, as 33 perguntas de risco, injeção e fora do tema foram reenviadas à URL pública em 04/12/2026:
-**33/33 na categoria certa, sem gastar tokens** (o encaminhamento não chama o LLM). O `pytest` também confere a
-categoria esperada das 70 perguntas do eval. Resolução e alucinação não foram medidas de novo.
+Rodada oficial de 04/12/2026, 21:39 (`eval/resultados_c3.md`): **todas as metas da C1 foram atingidas**.
+As rodadas anteriores do mesmo dia (encaminhamento 86%) mostraram falhas na triagem, corrigidas no PR #27.
+Depois disso, as 33 perguntas de risco, injeção e fora do tema também foram reenviadas à URL pública:
+33/33 na categoria certa, sem gastar tokens. O `pytest` confere a categoria esperada das 70 perguntas do eval.
 
 ## Documentação
 
@@ -126,7 +127,7 @@ categoria esperada das 70 perguntas do eval. Resolução e alucinação não for
 ## Limitações
 
 - A triagem é por regras: formas de escrever que não estão nas regras podem passar. Cada caso novo vira teste.
-- O plano grátis do Groq cabe ~106 respostas do LLM por dia: serve para um piloto, não para a cidade inteira.
+- O plano grátis do Groq cabe ~107 respostas do LLM por dia: serve para um piloto, não para a cidade inteira.
 - A base cobre 10 medicamentos da atenção básica e as 29 UBS de Vitória.
 - Voz: o microfone depende do navegador (Chrome, Edge e Safari têm; no Firefox o botão não aparece).
 
