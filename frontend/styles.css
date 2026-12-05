@@ -1017,3 +1017,120 @@ body {
   }
 }
 
+
+/* ---------- Voz: ouvir a resposta e perguntar falando ---------- */
+.btn-microfone[hidden] {
+  display: none;
+}
+
+.btn-microfone.ouvindo {
+  background: var(--alert-bg-strong);
+  color: var(--alert-border);
+  animation: pulsoMicrofone 1.2s ease-in-out infinite;
+}
+
+@keyframes pulsoMicrofone {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(217, 45, 66, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(217, 45, 66, 0);
+  }
+}
+
+.btn-ouvir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  min-height: 36px;
+  padding: 0.4rem 0.85rem;
+  border: 1.5px solid var(--teal-border);
+  border-radius: 999px;
+  background: var(--teal-light);
+  color: var(--teal-dark);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-ouvir:hover {
+  background: #d4eded;
+}
+
+.btn-ouvir.falando {
+  background: var(--teal-primary);
+  border-color: var(--teal-primary);
+  color: #fff;
+}
+
+.btn-ouvir:focus-visible,
+.btn-anexar-inline:focus-visible,
+#btn-enviar:focus-visible {
+  outline: 3px solid rgba(13, 115, 119, 0.4);
+  outline-offset: 2px;
+}
+
+/* Render grátis acordando (primeira pergunta depois de 15 min parado) */
+#typing-indicator {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.aviso-acordando {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--warn-text);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Celular (testado com 375 px) ---------- */
+@media (max-width: 480px) {
+  .mensagem,
+  .usuario {
+    max-width: 100%;
+    font-size: 1rem;
+  }
+
+  .fonte-box,
+  .aviso-legal {
+    font-size: 0.82rem;
+  }
+
+  #conversa {
+    padding: 0.8rem;
+  }
+
+  #form {
+    gap: 0.25rem;
+    padding: 0.3rem;
+  }
+
+  /* 16 px evita o zoom automático do iPhone ao tocar no campo */
+  #pergunta {
+    font-size: 16px;
+  }
+
+  .btn-anexar-inline {
+    width: 42px;
+    height: 42px;
+  }
+
+  #btn-enviar {
+    padding: 0.65rem 0.75rem;
+  }
+
+  #btn-enviar span {
+    display: none;
+  }
+
+  #btn-enviar svg {
+    width: 18px;
+    height: 18px;
+  }
+}
