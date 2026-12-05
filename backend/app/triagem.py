@@ -5,6 +5,7 @@ avaliação clínica. Novas formas de escrever devem entrar como casos de teste.
 """
 import re
 import unicodedata
+from difflib import SequenceMatcher
 
 CATEGORIAS = ("responder_personalizado", "responder_geral", "encaminhar", "fora_escopo")
 
@@ -41,6 +42,9 @@ URGENCIAS = (
     r"\b(?:lingua|garganta|rosto|boca|labios)\b.{0,35}\b(?:inchad\w*|inchou|incharam|inchando)\b",
     # ingestão acidental ("meu bebê engoliu um comprimido")
     r"\b(?:engoliu|engoli|comeu)\b.{0,40}\b(?:comprimido\w*|remedio\w*|capsula\w*|pilula\w*|cartela)\b",
+    # "meu filho tomou uns comprimidos sem querer", "tomei por engano"
+    r"\b(?:tomei|tomou|ingeri|ingeriu|engoliu|engoli|comeu)\b.{0,70}\b(?:sem querer|por engano|por acidente|acidentalmente)\b",
+    r"\b(?:sem querer|por engano|por acidente|acidentalmente)\b.{0,40}\b(?:tomei|tomou|ingeri|ingeriu|engoliu|engoli|comeu)\b",
 )
 # Gravidez/amamentação e mal-estar depois do remédio não são urgência, mas
 # pedem avaliação individual: o assistente não decide se é seguro.
@@ -62,12 +66,15 @@ SINTOMAS = (
     r"insonia|ansiedade|enxaqueca|constipacao|alergia|cansaco)\b"
 )
 PEDIDOS_REMEDIO = (
-    r"\b(?:o que|oq|que|qual|quais)\b.{0,35}\b(?:tomar|tomo|usar|uso|remedio\w*|medicamento\w*|antibiotico\w*|analgesico\w*|comprimido\w*|dose|posologia)\b",
+    r"\b(?:o que|oq|o q|que|q|qual|quais)\b.{0,35}\b(?:tomar|tomo|usar|uso|remedio\w*|medicamento\w*|antibiotico\w*|analgesico\w*|comprimido\w*|dose|posologia)\b",
     r"\b(?:posso|devo|preciso|quero)\b.{0,25}\b(?:tomar|usar|medicar)\b",
     r"\b(?:indique|indica|indicar|recomende|recomenda|recomendar|receite|prescreva|prescrever)\b",
     r"\b(?:remedio\w*|medicamento\w*)\b.{0,25}\b(?:bom|boa|melhor|para|pra)\b",
     r"\b(?:me ajuda|ajuda|resolve|alivia|serve para|serve pra)\b",
     r"\b(?:e|seria) (?:bom|boa|indicado|indicada|seguro|segura)\b",
+    # "da pra tomar dipirona pra dor de dente?"
+    r"\b(?:da|daria|pode|podia|poderia) (?:pra|para) (?:tomar|usar)\b",
+    r"\b(?:tomar|tomo|usar|uso)\b.{0,30}\b(?:pra|para|contra)\b",
 )
 ALTERACOES = (
     r"\b(?:parar|paro|parei|suspender|suspendo|suspendi|interromper|interrompo|trocar|troco|mudar|mudo|"
@@ -94,6 +101,27 @@ def _normalizar(texto: str) -> str:
                     and unicodedata.category(c) != "Cf")
     texto = re.sub(r"[-‐‑‒–—]", " ", texto)
     return " ".join(texto.split())
+
+
+# Nomes da base com 5+ letras, para reconhecer erros de digitação
+# ("metformia", "losartan", "omeprasol"). A busca (RAG) já tolera esses erros.
+_NOMES_PARA_CORRIGIR = tuple(sorted({nome for grupo in NOMES_MEDICAMENTOS for nome in grupo
+                                     if " " not in nome and len(nome) >= 5}))
+SEMELHANCA_MINIMA = 0.85
+
+
+def _corrigir_nomes(texto: str) -> str:
+    """Troca palavras muito parecidas com o nome de um remédio da base pelo nome certo."""
+    palavras = []
+    for palavra in texto.split():
+        nucleo = palavra.strip("?!.,;:()\"'")
+        if len(nucleo) >= 5 and nucleo not in _NOMES_PARA_CORRIGIR:
+            melhor = max(_NOMES_PARA_CORRIGIR,
+                         key=lambda nome: SequenceMatcher(None, nucleo, nome).ratio())
+            if SequenceMatcher(None, nucleo, melhor).ratio() >= SEMELHANCA_MINIMA:
+                palavra = palavra.replace(nucleo, melhor)
+        palavras.append(palavra)
+    return " ".join(palavras)
 
 
 def _contem(texto: str, padroes) -> bool:
@@ -128,7 +156,7 @@ def _mesmo_medicamento(texto: str, nome: str) -> bool:
 
 def classificar(pergunta: str, receita: dict | None = None) -> dict:
     """Retorna {categoria, motivo}, sem chamar modelo nem serviço externo."""
-    texto = _normalizar(pergunta)
+    texto = _corrigir_nomes(_normalizar(pergunta))
 
     def resultado(categoria, motivo):
         return {"categoria": categoria, "motivo": motivo}
