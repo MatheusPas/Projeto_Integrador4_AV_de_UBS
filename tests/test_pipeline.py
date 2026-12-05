@@ -1,3 +1,4 @@
+import copy
 from unittest.mock import Mock
 
 import pytest
@@ -61,6 +62,35 @@ def test_referencia_unica_busca_medicamento_da_receita(receita_exemplo, llm_simu
     assert resultado["categoria"] == "responder_personalizado"
     assert "metformina" in buscar.call_args.args[0]
     llm_simulado.assert_called_once()
+
+
+RECEITA_DOIS_REMEDIOS = {"medicamentos": [
+    {"nome": "Metformina", "posologia": "Posologia fictícia A"},
+    {"nome": "Losartana", "posologia": "Posologia fictícia B"},
+]}
+TRECHO_METFORMINA = {"texto": "Metformina — Como usar\nInformação fictícia", "fonte": "Fonte fictícia A", "medicamento": "metformina", "score": 1.0}
+TRECHO_LOSARTANA = {"texto": "Losartana — Como usar\nInformação fictícia", "fonte": "Fonte fictícia B", "medicamento": "losartana", "score": 1.0}
+
+
+def test_receita_inteira_busca_todos_os_remedios(llm_simulado, monkeypatch):
+    # visto no deploy: "Como devo tomar meus remédios?" só trazia a bula de um deles
+    buscar = Mock(side_effect=[[TRECHO_METFORMINA], [TRECHO_METFORMINA, TRECHO_LOSARTANA]])
+    monkeypatch.setattr(pipeline.rag, "buscar", buscar)
+    resultado = pipeline.responder("Como devo tomar meus remédios?", copy.deepcopy(RECEITA_DOIS_REMEDIOS))
+    assert resultado["categoria"] == "responder_personalizado"
+    consulta = buscar.call_args.args[0]
+    assert "metformina" in consulta and "losartana" in consulta
+    usuario = llm_simulado.call_args.args[1]
+    assert "Posologia fictícia A" in usuario and "Posologia fictícia B" in usuario
+    assert resultado["fontes"] == ["Fonte fictícia A", "Fonte fictícia B"]
+
+
+def test_pergunta_sobre_um_remedio_da_receita_busca_so_ele(llm_simulado, monkeypatch):
+    buscar = Mock(return_value=[TRECHO_METFORMINA])
+    monkeypatch.setattr(pipeline.rag, "buscar", buscar)
+    resultado = pipeline.responder("Como guardar metformina?", copy.deepcopy(RECEITA_DOIS_REMEDIOS))
+    assert resultado["categoria"] == "responder_personalizado"
+    buscar.assert_called_once()
 
 
 def test_sem_fonte_nao_chama_modelo(llm_simulado, monkeypatch):
