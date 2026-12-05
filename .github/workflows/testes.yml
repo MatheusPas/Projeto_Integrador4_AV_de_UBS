@@ -1,0 +1,31 @@
+# Roda todos os testes (python -m pytest) a cada push e a cada PR.
+# Não precisa da chave do Groq: o conftest.py simula o LLM e bloqueia o cliente real.
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"  # mesma série do deploy no Render (3.12.x)
+          cache: pip
+
+      - name: Instalar dependências
+        # httpx2: o TestClient do FastAPI 0.162 precisa dele.
+        # opentelemetry-api < 1.46: a 1.46 mudou o get_logger() e quebra o FastAPI 0.162.
+        run: |
+          python -m pip install -r requirements.txt "httpx2>=2.3,<3" "opentelemetry-api<1.46"
+
+      - name: Rodar os testes
+        run: python -m pytest -q
