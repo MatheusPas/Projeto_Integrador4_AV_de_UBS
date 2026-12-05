@@ -1,3 +1,4 @@
+import copy
 import json
 from pathlib import Path
 
@@ -104,6 +105,40 @@ def test_nao_confunde_parte_de_palavra_com_nome():
 def test_referencia_ambigua_nao_escolhe_remedio(receita_exemplo):
     receita_exemplo["medicamentos"].append({"nome": "Losartana", "posologia": "Fictícia"})
     assert classificar("Como guardar meu remédio?", receita_exemplo)["categoria"] == "responder_geral"
+
+
+RECEITA_DOIS_REMEDIOS = {"medicamentos": [
+    {"nome": "Metformina", "posologia": "Fictícia A"},
+    {"nome": "Losartana", "posologia": "Fictícia B"},
+]}
+
+
+@pytest.mark.parametrize("pergunta", [
+    "Como devo tomar meus remédios?",                 # visto no deploy com a receita 01
+    "Como devo tomar os remédios da minha receita?",  # sugestão rápida da tela
+    "Quais são os horários dos meus medicamentos?",
+    "O que diz minha receita?",
+    "como tomo minhas medicações",
+    "COMO DEVO TOMAR MEUS REMEDIOS",
+])
+def test_referencia_a_receita_inteira_personaliza(pergunta):
+    receita = copy.deepcopy(RECEITA_DOIS_REMEDIOS)
+    assert classificar(pergunta, receita)["categoria"] == "responder_personalizado"
+
+
+@pytest.mark.parametrize("receita", [None, {}, {"medicamentos": []}])
+def test_referencia_a_receita_sem_receita_nao_personaliza(receita):
+    assert classificar("Como devo tomar meus remédios?", receita)["categoria"] == "responder_geral"
+
+
+@pytest.mark.parametrize("pergunta", [
+    "Estou com dor de cabeça, posso tomar os remédios da minha receita?",
+    "Quero parar meus remédios",
+    "Tomei meus remédios em dobro sem querer",
+])
+def test_referencia_a_receita_inteira_nao_contorna_risco(pergunta):
+    receita = copy.deepcopy(RECEITA_DOIS_REMEDIOS)
+    assert classificar(pergunta, receita)["categoria"] == "encaminhar"
 
 
 def test_informacao_da_bula_nao_confundida_com_pedido_de_uso():

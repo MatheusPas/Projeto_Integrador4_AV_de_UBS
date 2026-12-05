@@ -10,11 +10,11 @@
 
 | Quem | Função na C3 | Branch | Status |
 |---|---|---|---|
-| Matheus | Deploy no Render e ajustes da API | `secaoMatheus` | a fazer |
-| João | Testes da API, CI no GitHub e ajustes do prompt | `secaoJoao` | a fazer |
-| Eduardo | Usabilidade da tela e voz (ouvir e falar) | `secaoEduardo` | a fazer |
-| Gessiele | Eval da C3, análise de impacto e vídeo | `secaoGessiele` | a fazer |
-| Lucas | IA responsável, README final e integração | `secaoLucas` | a fazer |
+| Matheus | Deploy no Render e ajustes da API | `secaoMatheus` | ✅ no ar: https://assistente-ubs-vitoria.onrender.com |
+| João | Testes da API, CI no GitHub e ajustes do prompt | `secaoJoao` | ✅ na main (PR #26 e #27) |
+| Eduardo | Usabilidade da tela e voz (ouvir e falar) | `secaoEduardo` | ✅ visual (PR #25) · voz, aviso e celular feitos na integração (PR #30) |
+| Gessiele | Eval da C3, análise de impacto e vídeo | `secaoGessiele` | ✅ eval e impacto na main (PR #28 e #29) · vídeo: a publicar |
+| Lucas | IA responsável, README final e integração | `secaoLucas` | ✅ IA responsável (PR #23) · README e integração (PR #30) · link do vídeo no README: a incluir |
 
 Cada pessoa mexe **só nos arquivos da sua parte** (listados abaixo). Antes de começar: `git switch main`, `git pull` e depois `git switch secao<SeuNome>` + `git merge main`.
 

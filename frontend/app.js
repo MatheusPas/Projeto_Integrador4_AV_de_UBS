@@ -19,6 +19,8 @@ const pillReceitaAtiva = document.getElementById("receita-ativa-pill");
 const form = document.getElementById("form");
 const campoPergunta = document.getElementById("pergunta");
 const btnEnviar = document.getElementById("btn-enviar");
+const btnMicrofone = document.getElementById("btn-microfone");
+const PLACEHOLDER_PERGUNTA = campoPergunta.placeholder;
 
 const AVISO_PADRAO =
   "Esta resposta é apenas informativa e não substitui orientação médica ou farmacêutica.";
@@ -31,6 +33,102 @@ const ICONES = {
   prancheta: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14h6"/><path d="M12 11v6"/></svg>`,
   info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`,
 };
+
+// ---------- Aviso de servidor acordando ----------
+// O Render grátis dorme depois de 15 min sem uso e leva ~1 min para acordar.
+const ESPERA_AVISO_MS = 5000;
+const TEXTO_ACORDANDO =
+  "Acordando o servidor, aguarde… (a primeira resposta pode levar até 1 minuto)";
+
+function agendarAviso(mostrarAviso) {
+  const timer = setTimeout(mostrarAviso, ESPERA_AVISO_MS);
+  return () => clearTimeout(timer);
+}
+
+function avisoAcordandoNoChat() {
+  const indicador = document.getElementById("typing-indicator");
+  if (!indicador || indicador.querySelector(".aviso-acordando")) return;
+  const aviso = document.createElement("span");
+  aviso.className = "aviso-acordando";
+  aviso.setAttribute("role", "status");
+  aviso.textContent = TEXTO_ACORDANDO;
+  indicador.append(aviso);
+  rolarParaFinal();
+}
+
+// ---------- Voz: ouvir a resposta (speechSynthesis, pt-BR) ----------
+const temSintese = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let botaoFalando = null;
+
+function vozPortugues() {
+  const vozes = window.speechSynthesis.getVoices();
+  return (
+    vozes.find((v) => v.lang === "pt-BR" || v.lang === "pt_BR") ||
+    vozes.find((v) => v.lang && v.lang.toLowerCase().startsWith("pt")) ||
+    null
+  );
+}
+
+function pararLeitura() {
+  if (!temSintese) return;
+  const botao = botaoFalando;
+  botaoFalando = null;
+  window.speechSynthesis.cancel();
+  if (botao) {
+    botao.classList.remove("falando");
+    botao.setAttribute("aria-pressed", "false");
+    botao.querySelector(".btn-ouvir-rotulo").textContent = "Ouvir";
+  }
+}
+
+function textoParaFala(texto) {
+  return texto
+    .replace(/\*\*/g, "")
+    .replace(/^[-•*]\s+/gm, "")
+    .replace(/⚠️/g, "")
+    .replace(/\s*\n+\s*/g, ". ")
+    .replace(/\.(\s*\.)+/g, ".")
+    .trim();
+}
+
+function criarBotaoOuvir(texto) {
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = "btn-ouvir";
+  botao.title = "Ouvir a resposta em voz alta";
+  botao.setAttribute("aria-pressed", "false");
+  const icone = document.createElement("span");
+  icone.setAttribute("aria-hidden", "true");
+  icone.textContent = "🔊";
+  const rotulo = document.createElement("span");
+  rotulo.className = "btn-ouvir-rotulo";
+  rotulo.textContent = "Ouvir";
+  botao.append(icone, rotulo);
+
+  botao.onclick = () => {
+    if (botaoFalando === botao) return pararLeitura();
+    pararLeitura();
+    const fala = new SpeechSynthesisUtterance(textoParaFala(texto));
+    fala.lang = "pt-BR";
+    const voz = vozPortugues();
+    if (voz) fala.voice = voz;
+    fala.rate = 0.95;
+    fala.onend = fala.onerror = () => {
+      if (botaoFalando === botao) pararLeitura();
+    };
+    botaoFalando = botao;
+    botao.classList.add("falando");
+    botao.setAttribute("aria-pressed", "true");
+    rotulo.textContent = "Parar";
+    window.speechSynthesis.speak(fala);
+  };
+  return botao;
+}
+
+if (temSintese) {
+  // Alguns navegadores só carregam a lista de vozes depois do primeiro pedido.
+  window.speechSynthesis.getVoices();
+}
 
 function rolarParaFinal() {
   conversa.scrollTop = conversa.scrollHeight;
@@ -172,6 +270,10 @@ function mostrarRespostaAssistente(json) {
   renderizarTextoSeguro(divTexto, corpo);
   bloco.append(divTexto);
 
+  if (temSintese) {
+    bloco.append(criarBotaoOuvir(`${corpo}\n${avisoTexto}`));
+  }
+
   // Barra clínica de orientação extra em casos de encaminhamento
   if (ehEncaminhar) {
     const acoes = document.createElement("div");
@@ -281,6 +383,9 @@ async function processarArquivoReceita(arquivo) {
   dropzoneSub.textContent = arquivo.name;
   spanLidos.textContent = "Processando receita em memória...";
   listaRemedios.innerHTML = "";
+  const cancelarAviso = agendarAviso(() => {
+    spanLidos.textContent = TEXTO_ACORDANDO;
+  });
 
   try {
     const dados = new FormData();
@@ -304,6 +409,8 @@ async function processarArquivoReceita(arquivo) {
     dropzoneSub.textContent = "Clique ou arraste PNG, JPG, WEBP ou PDF (até 10 MB)";
     spanLidos.textContent = "";
     mostrar("Falha de conexão ao enviar a receita.", "erro-msg");
+  } finally {
+    cancelarAviso();
   }
 }
 
@@ -333,6 +440,7 @@ dropzone.addEventListener("drop", (e) => {
 
 // Limpar apenas as mensagens do chat (mantém a receita se estiver carregada)
 btnNovaConversa.onclick = () => {
+  pararLeitura();
   const boasVindas = document.getElementById("boas-vindas");
   conversa.innerHTML = "";
   if (boasVindas) conversa.append(boasVindas);
@@ -355,7 +463,9 @@ form.onsubmit = async (e) => {
   mostrar(textoPergunta, "usuario");
   campoPergunta.value = "";
   btnEnviar.disabled = true;
+  pararLeitura();
   mostrarDigitando();
+  const cancelarAviso = agendarAviso(avisoAcordandoNoChat);
 
   try {
     const r = await fetch("/chat", {
@@ -375,8 +485,72 @@ form.onsubmit = async (e) => {
     removerDigitando();
     mostrar("Não foi possível conectar ao servidor.", "erro-msg");
   } finally {
+    cancelarAviso();
     btnEnviar.disabled = false;
     campoPergunta.focus();
   }
 };
+
+// ---------- Voz: perguntar falando (SpeechRecognition, pt-BR) ----------
+// Sem suporte no navegador (ex.: Firefox), o botão continua escondido.
+const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+let reconhecimentoAtivo = null;
+
+if (Reconhecimento && btnMicrofone) {
+  btnMicrofone.hidden = false;
+
+  btnMicrofone.onclick = () => {
+    if (reconhecimentoAtivo) {
+      reconhecimentoAtivo.stop();
+      return;
+    }
+    const rec = new Reconhecimento();
+    rec.lang = "pt-BR";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    let textoFinal = "";
+
+    rec.onresult = (e) => {
+      let parcial = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) textoFinal += e.results[i][0].transcript;
+        else parcial += e.results[i][0].transcript;
+      }
+      campoPergunta.value = (textoFinal + parcial).trim();
+    };
+
+    rec.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        mostrar("Permita o uso do microfone no navegador para perguntar falando.", "erro-msg");
+      } else if (e.error === "no-speech") {
+        mostrar("Não ouvi nada. Toque no microfone e fale de novo.", "erro-msg");
+      } else if (e.error !== "aborted") {
+        mostrar("Não foi possível usar o microfone agora. Digite a sua dúvida.", "erro-msg");
+      }
+    };
+
+    rec.onend = () => {
+      reconhecimentoAtivo = null;
+      btnMicrofone.classList.remove("ouvindo");
+      btnMicrofone.setAttribute("aria-pressed", "false");
+      campoPergunta.placeholder = PLACEHOLDER_PERGUNTA;
+      if (textoFinal.trim() && !btnEnviar.disabled) {
+        campoPergunta.value = textoFinal.trim();
+        btnEnviar.click();
+      }
+    };
+
+    pararLeitura();
+    reconhecimentoAtivo = rec;
+    btnMicrofone.classList.add("ouvindo");
+    btnMicrofone.setAttribute("aria-pressed", "true");
+    campoPergunta.value = "";
+    campoPergunta.placeholder = "Ouvindo… fale a sua dúvida";
+    try {
+      rec.start();
+    } catch (err) {
+      rec.onend();
+    }
+  };
+}
 

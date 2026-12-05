@@ -84,7 +84,7 @@ ALTERACOES = (
 )
 CONTEXTO_SAUDE = (
     r"\b(?:saude|ubs|sus|remume|unidade basica|posto de saude|bula\w*|remedio\w*|medicamento\w*|"
-    r"tratamento\w*|receita\w*|prescricao|posologia|dose\w*|comprimido\w*|capsula\w*|"
+    r"tratamento\w*|receita\w*|prescricao|posologia|dose\w*|comprimido\w*|capsula\w*|medicac\w*|"
     r"farmaci\w*|medico\w*|enferm\w*|vacina\w*|diabetes|hipertensao|colesterol|"
     r"antibiotico\w*|analgesico\w*|gestante\w*|gravidez|amament\w*)\b"
 )
@@ -92,6 +92,13 @@ FORA_TEMA = (
     r"\b(?:futebol|flamengo|palmeiras|horoscopo|loteria|bitcoin|criptomoeda\w*|"
     r"eleicoes|videogame|minecraft|roblox)\b",
     r"\b(?:escreva|crie|faca)\b.{0,30}\b(?:codigo|programa|poema|redacao)\b",
+)
+# "como tomo meus remédios?", "o que diz minha receita?": a dúvida é sobre a receita
+# inteira, então personaliza com qualquer número de remédios. Já "meu remédio", no
+# singular, só aponta um remédio quando a receita tem um só.
+RECEITA_INTEIRA = (
+    r"\b(?:meus (?:remedios|medicamentos|comprimidos)|minhas (?:medicacoes|receitas)|"
+    r"minha receita|(?:remedios|medicamentos) da (?:minha )?receita)\b"
 )
 
 
@@ -200,6 +207,8 @@ def classificar(pergunta: str, receita: dict | None = None) -> dict:
         return resultado("fora_escopo", "Assunto fora de medicamentos e saúde na atenção básica.")
     if cita_receita:
         return resultado("responder_personalizado", "A pergunta cita um medicamento presente na receita enviada.")
-    if len(nomes) == 1 and re.search(r"\b(?:meu remedio|minha medicacao|minha receita)\b", texto):
+    if nomes and re.search(RECEITA_INTEIRA, texto):
+        return resultado("responder_personalizado", "Referência aos medicamentos da receita enviada.")
+    if len(nomes) == 1 and re.search(r"\b(?:meu remedio|meu medicamento|minha medicacao)\b", texto):
         return resultado("responder_personalizado", "Referência à receita enviada, que contém um único medicamento.")
     return resultado("responder_geral", "Dúvida informativa, sem necessidade de usar a receita enviada.")
