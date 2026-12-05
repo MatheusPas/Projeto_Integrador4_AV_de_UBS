@@ -22,10 +22,10 @@ jobs:
           cache: pip
 
       - name: Instalar dependências
+        # httpx2: o TestClient do FastAPI 0.162 precisa dele.
+        # opentelemetry-api < 1.46: a 1.46 mudou o get_logger() e quebra o FastAPI 0.162.
         run: |
-          python -m pip install -r requirements.txt
-          # o TestClient do FastAPI 0.162 precisa do httpx2 (falta no requirements.txt)
-          python -m pip install "httpx2>=2.3,<3"
+          python -m pip install -r requirements.txt "httpx2>=2.3,<3" "opentelemetry-api<1.46"
 
       - name: Rodar os testes
         run: python -m pytest -q
